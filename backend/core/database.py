@@ -13,6 +13,18 @@ if "[YOUR-PASSWORD]" in db_url or "[YOUR-PROJECT-REF]" in db_url or "your-projec
     logger.warning("Supabase placeholder detected in DATABASE_URL. Falling back to local SQLite until real credentials are saved in .env.")
     db_url = "sqlite:///./namma_ai.db"
 
+# Ensure SSL is required when connecting to Supabase PostgreSQL
+if (".supabase.co" in db_url or ".supabase.com" in db_url) and "sslmode=" not in db_url:
+    separator = "&" if "?" in db_url else "?"
+    db_url = f"{db_url}{separator}sslmode=require"
+
+def get_db_backend_name() -> str:
+    if db_url.startswith("sqlite"):
+        return "sqlite"
+    if ".supabase." in db_url:
+        return "supabase_postgresql"
+    return "postgresql"
+
 # SQLite or PostgreSQL/Supabase configuration
 connect_args = {}
 engine_kwargs = {

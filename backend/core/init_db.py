@@ -58,14 +58,19 @@ def init_database():
             db.add_all(new_cats)
             db.commit()
 
-        # Seed default test officer and supervisor
-        if db.query(User).filter(User.phone == "+919876543210").first() is None:
-            demo_users = [
-                User(id="usr-officer-roads", name="Officer Vikram Sharma", phone="+919876543210", email="vikram.roads@namma.gov.in", role="OFFICER", department_id="ROADS"),
-                User(id="usr-supervisor", name="Supervisor Ananya Rao", phone="+919876543211", email="ananya.sup@namma.gov.in", role="SUPERVISOR", department_id="ROADS"),
-                User(id="usr-admin", name="Admin Control", phone="+919876543212", email="admin@namma.gov.in", role="ADMIN"),
-            ]
-            db.add_all(demo_users)
+        # Seed default test officers, supervisor, and admin if missing
+        default_users = [
+            User(id="usr-officer-police", name="Inspector Arjun Nair", phone="+919876543220", email="arjun.police@namma.gov.in", role="OFFICER", department_id="POLICE"),
+            User(id="usr-officer-ambulance", name="Dr. Priya Menon", phone="+919876543221", email="priya.ems@namma.gov.in", role="OFFICER", department_id="AMBULANCE"),
+            User(id="usr-officer-fire", name="Chief Officer Karthik", phone="+919876543222", email="karthik.fire@namma.gov.in", role="OFFICER", department_id="FIRE"),
+            User(id="usr-officer-roads", name="Officer Vikram Sharma", phone="+919876543210", email="vikram.roads@namma.gov.in", role="OFFICER", department_id="ROADS"),
+            User(id="usr-supervisor", name="Supervisor Ananya Rao", phone="+919876543211", email="ananya.sup@namma.gov.in", role="SUPERVISOR", department_id="ROADS"),
+            User(id="usr-admin", name="Admin Control", phone="+919876543212", email="admin@namma.gov.in", role="ADMIN"),
+        ]
+        existing_phones = {u.phone for u in db.query(User.phone).all()}
+        new_users = [u for u in default_users if u.phone not in existing_phones]
+        if new_users:
+            db.add_all(new_users)
             db.commit()
             logger.info("Default staff seeded successfully.")
 

@@ -182,6 +182,9 @@ CREATE INDEX IF NOT EXISTS idx_notifications_complaint ON notifications(complain
 
 -- 1. Departments
 INSERT INTO departments (id, name, description, default_sla_hours) VALUES
+('POLICE', 'Police & Law Enforcement', 'Crime, theft, assault, harassment, traffic accidents, law & order emergencies', 2),
+('AMBULANCE', 'Ambulance & Medical Emergency', 'Medical emergencies, injuries, heart attacks, unconsciousness, trauma dispatch', 1),
+('FIRE', 'Fire & Rescue Services', 'Fire outbreaks, gas leaks, explosions, building collapse, rescue operations', 1),
 ('ROADS', 'Road Maintenance & Infrastructure', 'Potholes, asphalt damage, road cave-ins, footpaths', 24),
 ('SANITATION', 'Solid Waste Management', 'Garbage dumps, debris, uncollected waste', 12),
 ('DRAINAGE', 'Stormwater & Drain Department', 'Blocked drains, open manholes, stormwater flooding', 12),
@@ -192,6 +195,18 @@ ON CONFLICT (id) DO NOTHING;
 
 -- 2. SLA Rules
 INSERT INTO sla_rules (id, department_id, priority, max_resolution_hours, warning_threshold_hours) VALUES
+('sla-police-crit', 'POLICE', 'CRITICAL', 1, 1),
+('sla-police-high', 'POLICE', 'HIGH', 2, 1),
+('sla-police-med', 'POLICE', 'MEDIUM', 6, 4),
+('sla-police-low', 'POLICE', 'LOW', 12, 8),
+('sla-amb-crit', 'AMBULANCE', 'CRITICAL', 1, 1),
+('sla-amb-high', 'AMBULANCE', 'HIGH', 2, 1),
+('sla-amb-med', 'AMBULANCE', 'MEDIUM', 6, 4),
+('sla-amb-low', 'AMBULANCE', 'LOW', 12, 8),
+('sla-fire-crit', 'FIRE', 'CRITICAL', 1, 1),
+('sla-fire-high', 'FIRE', 'HIGH', 2, 1),
+('sla-fire-med', 'FIRE', 'MEDIUM', 6, 4),
+('sla-fire-low', 'FIRE', 'LOW', 12, 8),
 ('sla-roads-crit', 'ROADS', 'CRITICAL', 4, 2),
 ('sla-roads-high', 'ROADS', 'HIGH', 24, 18),
 ('sla-roads-med', 'ROADS', 'MEDIUM', 48, 36),
@@ -220,6 +235,9 @@ ON CONFLICT (id) DO NOTHING;
 
 -- 3. Complaint Categories
 INSERT INTO complaint_categories (id, name, description, department_id, default_priority) VALUES
+('POLICE_EMERGENCY', 'Police & Law Enforcement', 'Crime, theft, assault, harassment, suspicious activity, accidents', 'POLICE', 'CRITICAL'),
+('MEDICAL_EMERGENCY', 'Medical & Ambulance Emergency', 'Injuries, cardiac arrest, unconsciousness, urgent medical aid', 'AMBULANCE', 'CRITICAL'),
+('FIRE_RESCUE', 'Fire & Rescue Emergency', 'Fire outbreaks, gas leaks, explosions, trapped persons', 'FIRE', 'CRITICAL'),
 ('ROAD_DAMAGE', 'Road Damage & Potholes', 'Potholes, cracked asphalt, road cave-ins', 'ROADS', 'HIGH'),
 ('GARBAGE', 'Garbage & Waste Accumulation', 'Overflowing bins, illegal garbage dumping', 'SANITATION', 'MEDIUM'),
 ('DRAINAGE', 'Stormwater Drainage & Manholes', 'Blocked storm drains, open hazardous manholes', 'DRAINAGE', 'HIGH'),
@@ -232,6 +250,9 @@ ON CONFLICT (id) DO NOTHING;
 
 -- 4. Demo Staff Accounts
 INSERT INTO users (id, name, phone, email, role, department_id) VALUES
+('usr-officer-police', 'Inspector Arjun Nair', '+919876543220', 'arjun.police@namma.gov.in', 'OFFICER', 'POLICE'),
+('usr-officer-ambulance', 'Dr. Priya Menon', '+919876543221', 'priya.ems@namma.gov.in', 'OFFICER', 'AMBULANCE'),
+('usr-officer-fire', 'Chief Officer Karthik', '+919876543222', 'karthik.fire@namma.gov.in', 'OFFICER', 'FIRE'),
 ('usr-officer-roads', 'Officer Vikram Sharma', '+919876543210', 'vikram.roads@namma.gov.in', 'OFFICER', 'ROADS'),
 ('usr-supervisor', 'Supervisor Ananya Rao', '+919876543211', 'ananya.sup@namma.gov.in', 'SUPERVISOR', 'ROADS'),
 ('usr-admin', 'Admin Control', '+919876543212', 'admin@namma.gov.in', 'ADMIN', NULL)
