@@ -13,42 +13,119 @@ class MockAIService(BaseAIService):
         loc_hint_lower = (location_hint or "").lower()
         combined = f"{text_lower} {loc_hint_lower}"
 
-        # 1. Category and Department identification
-        if any(w in combined for w in ["pothole", "crater", "asphalt", "tar", "road damage", "speed breaker"]):
-            category = "ROAD_DAMAGE"
-            department = "ROADS"
-            base_score = 80
-            issue_name = "Road Pothole Hazard"
-        elif any(w in combined for w in ["garbage", "trash", "waste", "dump", "debris", "litter", "rubbish"]):
-            category = "GARBAGE"
-            department = "SANITATION"
-            base_score = 65
-            issue_name = "Garbage Accumulation"
-        elif any(w in combined for w in ["manhole", "drain", "gutter", "waterlogging", "stormwater", "overflow"]):
-            category = "DRAINAGE"
-            department = "DRAINAGE"
-            base_score = 85
-            issue_name = "Drainage Overflow / Open Manhole"
-        elif any(w in combined for w in ["sewage", "stink", "septic", "foul smell", "black water"]):
-            category = "SEWAGE"
-            department = "DRAINAGE"
-            base_score = 85
-            issue_name = "Sewage Contamination"
-        elif any(w in combined for w in ["water leak", "pipeline", "pipe burst", "drinking water", "valve"]):
-            category = "WATER_LEAK"
-            department = "WATER"
-            base_score = 70
-            issue_name = "Potable Pipeline Burst"
-        elif any(w in combined for w in ["streetlight", "street light", "dark", "lamp", "pole", "wire"]):
-            category = "STREETLIGHT"
-            department = "ELECTRICAL"
-            base_score = 50
-            issue_name = "Non-functional Street Lighting"
-        elif any(w in combined for w in ["tree", "branch", "bench", "park", "footpath", "sidewalk"]):
-            category = "PUBLIC_INFRA"
-            department = "PUBLIC_WORKS"
-            base_score = 45
-            issue_name = "Public Infrastructure Damage"
+        # 1. Keyword-scored Category and Department identification (no manual domain needed)
+        domain_rules = [
+            (
+                "MEDICAL_EMERGENCY",
+                "AMBULANCE",
+                95,
+                "Medical / Ambulance Emergency",
+                [
+                    "ambulance", "medical emergency", "heart attack", "cardiac", "stroke",
+                    "unconscious", "fainted", "bleeding", "injured", "injury", "fracture",
+                    "burn", "breathing", "choking", "overdose", "pregnant", "labor",
+                    "hospital", "patient", "trauma", "casualty", "first aid", "collapsed",
+                    "medical", "sick", "critical condition", "108",
+                ],
+                3,
+            ),
+            (
+                "FIRE_RESCUE",
+                "FIRE",
+                95,
+                "Fire & Rescue Emergency",
+                [
+                    "fire", "flames", "smoke", "burning", "explosion", "blast", "gas leak",
+                    "cylinder", "short circuit", "building collapse", "trapped", "rescue",
+                    "fire brigade", "fire engine", "101",
+                ],
+                3,
+            ),
+            (
+                "POLICE_EMERGENCY",
+                "POLICE",
+                92,
+                "Police / Law & Order Alert",
+                [
+                    "police", "crime", "theft", "stolen", "robbery", "burglary", "assault",
+                    "attack", "fight", "violence", "harassment", "stalking", "threat",
+                    "weapon", "knife", "gun", "murder", "kidnap", "missing person",
+                    "hit and run", "rash driving", "drunk driving", "suspicious",
+                    "trespassing", "vandalism", "snatching", "fraud", "scam", "sos",
+                    "100", "112", "emergency", "help me",
+                ],
+                2,
+            ),
+            (
+                "ROAD_DAMAGE",
+                "ROADS",
+                80,
+                "Road Pothole Hazard",
+                ["pothole", "crater", "asphalt", "tar", "road damage", "speed breaker", "broken road"],
+                2,
+            ),
+            (
+                "GARBAGE",
+                "SANITATION",
+                65,
+                "Garbage Accumulation",
+                ["garbage", "trash", "waste", "dump", "debris", "litter", "rubbish", "sanitation", "dustbin"],
+                2,
+            ),
+            (
+                "DRAINAGE",
+                "DRAINAGE",
+                85,
+                "Drainage Overflow / Open Manhole",
+                ["manhole", "drain", "gutter", "waterlogging", "stormwater", "overflow", "flood"],
+                2,
+            ),
+            (
+                "SEWAGE",
+                "DRAINAGE",
+                85,
+                "Sewage Contamination",
+                ["sewage", "stink", "septic", "foul smell", "black water"],
+                2,
+            ),
+            (
+                "WATER_LEAK",
+                "WATER",
+                70,
+                "Potable Pipeline Burst",
+                ["water leak", "pipeline", "pipe burst", "drinking water", "valve", "no water", "water supply"],
+                2,
+            ),
+            (
+                "STREETLIGHT",
+                "ELECTRICAL",
+                50,
+                "Non-functional Street Lighting",
+                ["streetlight", "street light", "dark", "lamp", "pole", "wire", "power cut", "electricity", "transformer"],
+                2,
+            ),
+            (
+                "PUBLIC_INFRA",
+                "PUBLIC_WORKS",
+                45,
+                "Public Infrastructure Damage",
+                ["tree", "branch", "bench", "park", "footpath", "sidewalk"],
+                2,
+            ),
+        ]
+
+        best_match = None
+        best_score = 0
+        for cat, dept, b_score, i_name, keywords, weight in domain_rules:
+            hits = sum(1 for w in keywords if re.search(r"\b" + re.escape(w) + r"\b", combined))
+            if hits > 0:
+                score = hits * weight
+                if score > best_score:
+                    best_score = score
+                    best_match = (cat, dept, b_score, i_name)
+
+        if best_match:
+            category, department, base_score, issue_name = best_match
         else:
             category = "OTHER"
             department = "PUBLIC_WORKS"
@@ -56,7 +133,11 @@ class MockAIService(BaseAIService):
             issue_name = "Civic Grievance"
 
         # 2. Hazard & Severity Engine
-        hazard_keywords = ["danger", "accident", "skid", "fall", "injury", "school", "hospital", "urgent", "huge", "severe", "deep", "children"]
+        hazard_keywords = [
+            "emergency", "sos", "urgent", "critical", "life threatening", "danger",
+            "accident", "skid", "fall", "injury", "injured", "bleeding", "fire",
+            "school", "hospital", "huge", "severe", "deep", "children",
+        ]
         is_hazard = any(hk in combined for hk in hazard_keywords)
         if is_hazard:
             base_score = min(100, base_score + 18)

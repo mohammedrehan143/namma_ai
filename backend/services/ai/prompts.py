@@ -3,8 +3,8 @@ Analyze the citizen's complaint report. Extract key entities and assess civic ur
 Return a valid JSON object matching this exact schema:
 
 {
-  "category": "ROAD_DAMAGE" | "GARBAGE" | "DRAINAGE" | "SEWAGE" | "WATER_LEAK" | "STREETLIGHT" | "PUBLIC_INFRA" | "OTHER",
-  "department": "ROADS" | "SANITATION" | "DRAINAGE" | "WATER" | "ELECTRICAL" | "PUBLIC_WORKS",
+  "category": "POLICE_EMERGENCY" | "MEDICAL_EMERGENCY" | "FIRE_RESCUE" | "ROAD_DAMAGE" | "GARBAGE" | "DRAINAGE" | "SEWAGE" | "WATER_LEAK" | "STREETLIGHT" | "PUBLIC_INFRA" | "OTHER",
+  "department": "POLICE" | "AMBULANCE" | "FIRE" | "ROADS" | "SANITATION" | "DRAINAGE" | "WATER" | "ELECTRICAL" | "PUBLIC_WORKS",
   "severity": "LOW" | "MEDIUM" | "HIGH" | "CRITICAL",
   "priority": "LOW" | "MEDIUM" | "HIGH" | "CRITICAL",
   "priority_score": integer (0 to 100),

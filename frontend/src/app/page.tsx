@@ -16,10 +16,13 @@ import {
   AlertOctagon,
   Users
 } from "lucide-react";
+import { PORTALS } from "@/lib/portals";
+import { PortalIcon } from "@/components/PortalIcon";
 
 export default function Home() {
   const [health, setHealth] = useState<{ status: string; database: string } | null>(null);
   const [stats, setStats] = useState<any>({ total: 12, open: 4, resolved: 7 });
+  const [portalCounts, setPortalCounts] = useState<Record<string, { total: number; active: number }>>({});
 
   useEffect(() => {
     const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "https://namma-ai.onrender.com/api";
@@ -33,6 +36,11 @@ export default function Home() {
     fetch(`${API_BASE}/dashboard/stats`)
       .then((res) => res.json())
       .then((data) => setStats(data))
+      .catch(() => {});
+
+    fetch(`${API_BASE}/dashboard/portal-counts`)
+      .then((res) => res.json())
+      .then((data) => setPortalCounts(data || {}))
       .catch(() => {});
   }, []);
 
@@ -141,6 +149,62 @@ export default function Home() {
             <div className="text-xs text-slate-400 uppercase tracking-wider mt-1">Citizen Confirmed</div>
           </div>
         </div>
+
+        {/* Department & Emergency Portals */}
+        <section className="mt-16 max-w-6xl mx-auto w-full">
+          <div className="text-center mb-8">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 bg-emerald-950/80 border border-emerald-800/60 px-3 py-1 rounded-full">
+              Auto-Routed Command Portals
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-3">
+              Emergency &amp; Department Portals
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1.5 max-w-2xl mx-auto">
+              Complaints submitted without selecting a domain are automatically detected by keywords and routed straight to the right portal. Click any portal below to view its dedicated queue.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {PORTALS.map((portal) => {
+              const counts = portalCounts[portal.departmentId] || { total: 0, active: 0 };
+              return (
+                <Link
+                  key={portal.slug}
+                  href={`/portal/${portal.slug}`}
+                  className={`group rounded-2xl p-5 bg-slate-900/70 border ${portal.accentBorder} hover:bg-slate-900 transition flex flex-col justify-between shadow-sm`}
+                >
+                  <div>
+                    <div className="flex items-start justify-between mb-3">
+                      <div className={`w-11 h-11 rounded-xl ${portal.accentBg} border ${portal.accentBorder} flex items-center justify-center ${portal.accentText}`}>
+                        <PortalIcon name={portal.iconName} className="w-5 h-5" />
+                      </div>
+                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${portal.accentBg} ${portal.accentText} border ${portal.accentBorder}`}>
+                        {portal.badge}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-white group-hover:text-emerald-300 transition">
+                      {portal.shortTitle}
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      {portal.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <span className="text-slate-400">
+                      <strong className="text-white">{counts.active}</strong> active •{" "}
+                      <strong className="text-slate-300">{counts.total}</strong> total
+                    </span>
+                    <span className={`font-bold ${portal.accentText} flex items-center space-x-1 group-hover:translate-x-0.5 transition-transform`}>
+                      <span>Open Portal</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Multi-Channel Ingestion Cards */}
         <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto w-full">

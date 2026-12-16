@@ -282,7 +282,10 @@ export default function DashboardPage() {
             className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 bg-white focus:outline-none"
           >
             <option value="">All Departments</option>
-            <option value="ROADS">Roads & Maintenance</option>
+            <option value="POLICE">Police &amp; Law Enforcement</option>
+            <option value="AMBULANCE">Ambulance &amp; Medical</option>
+            <option value="FIRE">Fire &amp; Rescue</option>
+            <option value="ROADS">Roads &amp; Maintenance</option>
             <option value="SANITATION">Solid Waste</option>
             <option value="DRAINAGE">Stormwater Drainage</option>
             <option value="WATER">Water Supply</option>

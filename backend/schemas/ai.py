@@ -4,8 +4,8 @@ from pydantic import BaseModel, Field, ConfigDict
 class AIComplaintAnalysis(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    category: str = Field(..., description="ROAD_DAMAGE, GARBAGE, DRAINAGE, SEWAGE, WATER_LEAK, STREETLIGHT, PUBLIC_INFRA, OTHER")
-    department: str = Field(..., description="ROADS, SANITATION, DRAINAGE, WATER, ELECTRICAL, PUBLIC_WORKS")
+    category: str = Field(..., description="POLICE_EMERGENCY, MEDICAL_EMERGENCY, FIRE_RESCUE, ROAD_DAMAGE, GARBAGE, DRAINAGE, SEWAGE, WATER_LEAK, STREETLIGHT, PUBLIC_INFRA, OTHER")
+    department: str = Field(..., description="POLICE, AMBULANCE, FIRE, ROADS, SANITATION, DRAINAGE, WATER, ELECTRICAL, PUBLIC_WORKS")
     severity: str = Field(..., description="LOW, MEDIUM, HIGH, CRITICAL")
     priority: str = Field(..., description="LOW, MEDIUM, HIGH, CRITICAL")
     priority_score: int = Field(..., ge=0, le=100)

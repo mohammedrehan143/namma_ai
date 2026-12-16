@@ -23,6 +23,7 @@ def get_map_markers(
     status: Optional[str] = Query(None),
     priority: Optional[str] = Query(None),
     category: Optional[str] = Query(None),
+    department_id: Optional[str] = Query(None),
     db: Session = Depends(get_db)
 ):
     query = db.query(Complaint).filter(Complaint.latitude.isnot(None), Complaint.longitude.isnot(None))
@@ -32,6 +33,8 @@ def get_map_markers(
         query = query.filter(Complaint.priority == priority)
     if category:
         query = query.filter(Complaint.category == category)
+    if department_id:
+        query = query.filter(Complaint.department_id == department_id)
 
     complaints = query.all()
     markers = [

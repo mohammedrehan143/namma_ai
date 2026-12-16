@@ -49,3 +49,37 @@ def test_ai_structured_json_validation():
     assert "priority_score" in data
     assert "summary" in data
     assert 0 <= data["priority_score"] <= 100
+
+def test_ai_classification_ambulance_medical_emergency():
+    text = "Medical emergency! A biker is injured and bleeding heavily after a crash near Hebbal flyover, need ambulance."
+    analysis = ai_service.analyze_complaint(text)
+
+    assert analysis.category == "MEDICAL_EMERGENCY"
+    assert analysis.department == "AMBULANCE"
+    assert analysis.priority == "CRITICAL"
+    assert analysis.safety_hazard is True
+
+def test_ai_classification_police_emergency():
+    text = "Emergency! Armed robbery and assault happening right now near MG Road metro station, send police."
+    analysis = ai_service.analyze_complaint(text)
+
+    assert analysis.category == "POLICE_EMERGENCY"
+    assert analysis.department == "POLICE"
+    assert analysis.priority == "CRITICAL"
+    assert analysis.safety_hazard is True
+
+def test_ai_classification_fire_emergency():
+    text = "Huge fire and gas leak explosion risk in the apartment basement near Indiranagar 100ft road."
+    analysis = ai_service.analyze_complaint(text)
+
+    assert analysis.category == "FIRE_RESCUE"
+    assert analysis.department == "FIRE"
+    assert analysis.priority == "CRITICAL"
+    assert analysis.safety_hazard is True
+
+def test_ai_classification_generic_emergency_routes_to_police():
+    text = "Urgent emergency help needed near Majestic bus stand!"
+    analysis = ai_service.analyze_complaint(text)
+
+    assert analysis.department == "POLICE"
+    assert analysis.priority == "CRITICAL"

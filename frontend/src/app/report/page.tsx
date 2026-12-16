@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Send, CheckCircle2, Upload, MapPin, AlertTriangle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Send, CheckCircle2, Upload, MapPin, AlertTriangle, ShieldCheck, ExternalLink } from "lucide-react";
+import { getPortalByDepartmentId } from "@/lib/portals";
 
 export default function ReportPage() {
   const [formData, setFormData] = useState({
@@ -158,13 +159,26 @@ export default function ReportPage() {
               </div>
             </div>
 
-            <div className="flex justify-center space-x-4">
+            <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href={`/track?id=${result.id}`}
                 className="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition"
               >
                 Track Status Live
               </Link>
+              {(() => {
+                const targetPortal = getPortalByDepartmentId(result.department_id);
+                if (!targetPortal) return null;
+                return (
+                  <Link
+                    href={`/portal/${targetPortal.slug}`}
+                    className="px-6 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition inline-flex items-center space-x-1.5"
+                  >
+                    <span>View in {targetPortal.shortTitle}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                );
+              })()}
               <button
                 onClick={() => {
                   setResult(null);
