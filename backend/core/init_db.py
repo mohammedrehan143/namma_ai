@@ -1,10 +1,14 @@
-from backend.core.database import engine, Base, SessionLocal
+from sqlalchemy import text
+from backend.core.database import engine, Base, SessionLocal, db_url
 from backend.models.entities import Department, ComplaintCategory, SLARule, User
 from backend.core.logging import logger
 
 def init_database():
     """Initializes tables and pre-populates master data."""
     logger.info("Initializing database tables...")
+    if not db_url.startswith("sqlite"):
+        with engine.begin() as conn:
+            conn.execute(text("CREATE SCHEMA IF NOT EXISTS namma_ai"))
     Base.metadata.create_all(bind=engine)
     
     db = SessionLocal()

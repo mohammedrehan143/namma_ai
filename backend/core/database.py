@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, text, MetaData
 from sqlalchemy.orm import declarative_base, sessionmaker
 from backend.core.config import settings
 from backend.core.logging import logger
@@ -46,7 +46,8 @@ engine = create_engine(
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base = declarative_base()
+db_metadata = MetaData() if db_url.startswith("sqlite") else MetaData(schema="namma_ai")
+Base = declarative_base(metadata=db_metadata)
 
 def get_db():
     db = SessionLocal()
